@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101217">
+  <meta name="description" content="使用原生 Godot 引擎，在浏览器里编写、运行和调试 Shader。">
+  <title>Shader Lab · Godot 着色器实验室</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23151920'/%3E%3Cpath d='M32 10 53 23v20L32 55 11 43V23z' fill='none' stroke='%238ceac0' stroke-width='4'/%3E%3Cpath d='m11 23 21 12 21-12M32 35v20' fill='none' stroke='%238ceac0' stroke-width='4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./runtime/godot.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <a class="brand" href="./" aria-label="Shader Lab 首页"><span class="brand-mark">◈</span><strong>shader<span>lab</span></strong><span class="brand-divider"></span><span class="brand-caption">着色器实验室</span></a>
+    <div class="header-right"><span class="engine-tag">GODOT <b>4.5.1</b></span><button id="help" class="button quiet">使用指南 <span class="key">?</span></button><a class="docs-link" href="https://docs.godotengine.org/en/4.5/tutorials/shaders/shader_reference/index.html" target="_blank" rel="noreferrer">Shader 文档 ↗</a></div>
+  </header>
+  <main class="workspace">
+    <aside class="library">
+      <div class="library-title"><span>实验库</span><span class="meta">EXAMPLES</span></div>
+      <p class="library-intro">从一个灵感开始。</p>
+      <nav id="examples" aria-label="Shader 示例"></nav>
+      <div class="library-bottom"><div class="native-icon">{ }</div><strong>原生语法，实时呈现</strong><p>Godot Web 引擎直接编译<br>你的每一行 Shader。</p><span class="subtle-tag">WebGL 2 · Compatibility</span></div>
+    </aside>
+    <section class="editor-panel" aria-label="代码编辑器">
+      <div class="panel-heading"><div class="section-title"><span class="small-icon">⌘</span>代码编辑器</div><div class="file-actions"><button id="import" class="icon-button" title="导入 .gdshader" aria-label="导入 Shader">↥</button><button id="export" class="icon-button" title="导出 .gdshader" aria-label="导出 Shader">↧</button></div></div>
+      <div class="editor-tab"><span class="file-symbol">#</span><span id="filename">aurora.gdshader</span><span id="dirty" title="已在此浏览器保存" class="saved-indicator">已保存</span><span id="shader-type" class="type-label">canvas_item</span></div>
+      <div id="editor"></div>
+      <div class="editor-toolbar"><label class="toggle-label"><input type="checkbox" id="auto-run" checked><span>自动编译</span></label><span class="shortcut">Ctrl / ⌘ + Enter</span><button id="run" class="button primary" disabled><span class="play-icon">▶</span>运行</button></div>
+      <section class="console" aria-label="编译信息"><div class="console-heading"><span>输出</span><span id="compile-status" class="status pending" role="status">准备引擎</span><button id="clear-log" class="text-button">清空</button></div><div id="logs" role="log" aria-live="polite"><div class="log-line info"><span class="log-time">SYSTEM</span><span>初始化 Godot Web 运行时…</span></div></div></section>
+      <div class="editor-foot"><span>Godot Shading Language</span><span id="cursor-position">Ln 1, Col 1</span><span>UTF-8</span></div>
+    </section>
+    <section class="preview-panel" aria-label="预览和参数">
+      <div class="panel-heading"><div class="section-title"><span class="live-dot"></span>实时预览</div><span id="mode-badge" class="subtle-tag">2D CANVAS</span></div>
+      <div class="preview-toolbar"><div class="segmented" id="shape-controls" aria-label="预览模型"><button class="selected" data-shape="sphere">球体</button><button data-shape="plane">平面</button><button data-shape="cube">立方体</button></div><span id="canvas-label">画布预览 <span>自适应</span></span><div class="preview-actions"><button id="pause" class="icon-button" title="暂停动画" aria-label="暂停动画" disabled>Ⅱ</button><button id="expand" class="icon-button" title="全屏预览" aria-label="全屏预览">⛶</button></div></div>
+      <div class="preview-stage" id="preview-stage"><div class="canvas-wrap"><canvas id="godot-canvas" tabindex="-1" aria-label="Godot Shader 渲染画布"></canvas></div><div class="engine-loading" id="engine-loading"><div class="loader-symbol">◈</div><h2 id="loading-title">唤醒像素的可能</h2><p id="loading-text">正在加载原生 Godot 引擎</p><div class="progress-track"><div id="loading-progress"></div></div><span id="loading-detail">首次加载约 10 MB，之后可直接使用缓存</span><button id="retry" class="button" hidden>重新加载</button></div><div class="viewport-caption"><span id="preview-hint">UV · TIME · 想象力</span><span id="resolution">— × —</span></div></div>
+      <div class="playback-bar"><div><span class="live-dot" id="runtime-dot"></span><span id="runtime-status">引擎加载中</span></div><div class="playback-metrics"><span id="fps">— FPS</span><span class="metric-divider"></span><span id="time">0.0 s</span></div></div>
+      <section class="parameters"><div class="parameters-heading"><div><h2>参数调节</h2><p>让细微的变化，即刻可见。</p></div><button id="reset-params" class="text-button" disabled>重置参数</button></div><div id="uniforms" class="uniforms"><p class="empty-state">编译完成后，这里会显示 Shader 的 uniform 参数。</p></div><div class="texture-row" id="base-texture"><div class="texture-icon">▧</div><div><strong>基础贴图</strong><span id="texture-name">TEXTURE · 内置测试图</span></div><button id="upload-texture" class="button compact" disabled>上传图片</button></div><label id="spin-label" class="toggle-label" hidden><input type="checkbox" id="spin" checked>自动旋转模型</label></section>
+    </section>
+  </main>
+  <footer class="app-footer"><span><span class="footer-dot"></span>在浏览器本地运行 · 代码自动保存在本机</span><span>为探索而生 <span class="footer-star">✳</span></span></footer>
+  <input type="file" id="shader-file" accept=".gdshader,.gdshaderinc" multiple hidden>
+  <input type="file" id="texture-file" accept="image/png,image/jpeg,image/webp" hidden>
+  <dialog id="help-dialog"><div class="dialog-heading"><div><span class="eyebrow">A LITTLE GUIDE</span><h2>专注你的下一次实验。</h2></div><button id="close-help" class="icon-button" aria-label="关闭指南">×</button></div><p>直接粘贴 Godot Shader。停止输入 650 毫秒后自动编译，也可以使用 <kbd>Ctrl / ⌘ + Enter</kbd>。</p><div class="guide-grid"><article><h3>01 / 选择画布</h3><p><code>canvas_item</code> 显示 2D 贴图；<code>spatial</code> 显示 3D 模型。3D 支持拖动旋转视角、滚轮缩放。</p></article><article><h3>02 / 探索参数</h3><p>参数面板来自 Godot 编译器，支持数值、布尔、向量、颜色和 sampler2D 图片。重置恢复代码中的默认值。</p></article><article><h3>03 / 带走你的作品</h3><p>代码会按示例保存在当前浏览器。可导入或导出 .gdshader；一起导入 .gdshaderinc 可供根目录的 include 使用。贴图只在当前会话保留。</p></article><article><h3>04 / 兼容性边界</h3><p>引擎固定为 Godot 4.5.1，使用 Compatibility / WebGL 2。暂不提供粒子、天空、雾、全局/实例参数配置或完整场景导入；Forward+ 专有功能无法在这里复现。</p></article></div><div class="guide-note">Shader 源码原样交给 Godot，无 GLSL 转译。实际效果仍取决于贴图、灯光、网格和渲染器设置。</div><a href="https://godotengine.org/license/" target="_blank" rel="noreferrer">Godot Engine · MIT License</a></dialog>
+  <div id="toast" role="status"></div>
+</body>
+</html>
